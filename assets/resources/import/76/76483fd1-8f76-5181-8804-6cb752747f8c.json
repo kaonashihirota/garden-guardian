@@ -1,0 +1,1 @@
+[1,0,0,[["cc.JsonAsset",["_name","json"],1]],[[0,0,1,3]],[[0,"HeroCommonConfig",{"format":1,"key":"so/HeroCommonConfig/HeroCommonConfig","script":"GamePlay.Runtime.HeroCommonConfig","asm":"GameRuntime","name":"HeroCommonConfig","f":{"Parachute":{"asset":"prefab/PlayerPos"}}}]],0,0,[],[],[]]

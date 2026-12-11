@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script src="https://www.youtube.com/game_api/v1"></script>
+  <meta charset="utf-8">
+  <title>Garden Guardian</title>
+
+  <meta name="viewport"
+        content="width=device-width,user-scalable=no,initial-scale=1,minimum-scale=1,maximum-scale=1,minimal-ui=true"/>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="renderer" content="webkit"/>
+  <meta name="force-rendering" content="webkit"/>
+  <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"/>
+  <meta name="msapplication-tap-highlight" content="no">
+  <meta name="full-screen" content="yes"/>
+  <meta name="x5-fullscreen" content="true"/>
+  <meta name="360-fullscreen" content="true"/>
+  <meta name="x5-page-mode" content="app">
+
+  <link rel="stylesheet" type="text/css" href="style.css"/>
+
+  <style>
+    @font-face {
+      font-family: 'PixelGameFont';
+      src: url('fonts/GameFont.ttf') format('truetype');
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    @font-face {
+      font-family: 'PixelGameFont';
+      src: url('fonts/GameFont.ttf') format('truetype');
+      font-weight: 700;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #0a0c1f;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'PixelGameFont', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+    }
+
+    #GameDiv {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background: #0a0c1f;
+      flex: 0 0 auto;
+    }
+
+    @media (min-aspect-ratio: 3/4) {
+      #GameDiv {
+        width: min(100vw, calc(100vh * 1170 / 2532));
+        height: 100vh;
+        box-shadow: 0 0 42px rgba(0, 0, 0, 0.72);
+      }
+    }
+
+    #Cocos3dGameContainer, #GameCanvas {
+      width: 100%;
+      height: 100%;
+    }
+
+    #splash {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 100vw;
+      height: 100vh;
+      z-index: 999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      box-sizing: border-box;
+      padding: 0;
+      background: #0a0c1f url('Loading.jpg') center center / cover no-repeat;
+      color: #ffffff;
+      transition: opacity 0.15s ease;
+    }
+
+    @media (min-aspect-ratio: 3/4) {
+      #splash {
+        width: min(100vw, calc(100vh * 1170 / 2532));
+        height: 100vh;
+        box-shadow: 0 0 42px rgba(0, 0, 0, 0.72);
+      }
+    }
+
+    #splash.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    #splash-bar-wrap {
+      position: relative;
+      width: 82%;
+      max-width: 320px;
+      height: 22px;
+      margin-bottom: 48px;
+      padding: 2px;
+      box-sizing: border-box;
+      background: linear-gradient(180deg, #f8c42c 0%, #285cc4 100%);
+      clip-path: polygon(11px 0, calc(100% - 11px) 0, 100% 50%, calc(100% - 11px) 100%, 11px 100%, 0 50%);
+      filter: drop-shadow(0 0 8px rgba(56, 200, 152, 0.68));
+    }
+
+    #splash-bar-bg {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(180deg, #0d122e 0%, #1a2458 100%);
+      clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 50%, calc(100% - 10px) 100%, 10px 100%, 0 50%);
+      overflow: hidden;
+    }
+
+    #splash-bar-fill {
+      width: 12%;
+      height: 100%;
+      background: repeating-linear-gradient(90deg, rgba(10, 12, 31, 0.36) 0px, rgba(10, 12, 31, 0.36) 2px, transparent 2px, transparent 10px), linear-gradient(90deg, #1c8c68 0%, #38c898 48%, #f8c42c 100%);
+      transition: width 0.18s ease;
+      box-shadow: 0 0 10px rgba(56, 200, 152, 0.85);
+    }
+
+    #splash-status {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      line-height: 1;
+      color: #ffffff;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95), 0 0 4px rgba(0, 0, 0, 0.85);
+      letter-spacing: 0.4px;
+      pointer-events: none;
+    }
+
+    .font-preload {
+      position: fixed;
+      left: -9999px;
+      top: -9999px;
+      opacity: 0;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="font-preload">
+    <span style="font-family:'PixelGameFont'">Garden Guardian ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+-%x/:!?.</span>
+  </div>
+  <div id="splash">
+    <div id="splash-bar-wrap">
+      <div id="splash-bar-bg">
+        <div id="splash-bar-fill"></div>
+        <div id="splash-status">Loading resources: 1/2</div>
+      </div>
+    </div>
+  </div>
+  <div id="GameDiv" cc_exact_fit_screen="false">
+    <div id="Cocos3dGameContainer">
+      <canvas id="GameCanvas" oncontextmenu="event.preventDefault()" tabindex="99"></canvas>
+    </div>
+  </div>
+  <script>
+    (function () {
+      var PORTRAIT_ASPECT = 1170 / 2532;
+      var gameDiv = document.getElementById('GameDiv');
+      var splash = document.getElementById('splash');
+      var fill = document.getElementById('splash-bar-fill');
+      var statusEl = document.getElementById('splash-status');
+
+      var inYtEnv = !!(window.ytgame && window.ytgame.IN_PLAYABLES_ENV);
+      var bootLang = 'en';
+      try {
+        var qp = new URLSearchParams(window.location.search).get('lang');
+        if (qp && (qp.toLowerCase() === 'en' || qp.toLowerCase() === 'zh')) {
+          bootLang = qp.toLowerCase();
+        } else if (!inYtEnv && typeof localStorage !== 'undefined') {
+          var savedLang = localStorage.getItem('swzwy_lang');
+          if (savedLang === 'en' || savedLang === 'zh') bootLang = savedLang;
+        }
+      } catch (e) {}
+      var isZh = bootLang === 'zh';
+      document.title = isZh ? '守卫植物园' : 'Garden Guardian';
+      if (document.documentElement) document.documentElement.lang = isZh ? 'zh-CN' : 'en';
+      if (isZh && statusEl) {
+        statusEl.textContent = '正在加载资源: 1/2';
+      }
+
+      function syncPortraitStage() {
+        var vw = window.innerWidth || document.documentElement.clientWidth || 0;
+        var vh = window.innerHeight || document.documentElement.clientHeight || 0;
+        if (vw <= 0 || vh <= 0) return;
+        var w = vw;
+        var h = vh;
+        if (vw > vh * 0.75) {
+          w = Math.min(vw, Math.max(1, Math.round(vh * PORTRAIT_ASPECT)));
+        }
+        if (gameDiv) {
+          gameDiv.style.width = w + 'px';
+          gameDiv.style.height = h + 'px';
+        }
+        if (splash) {
+          splash.style.width = w + 'px';
+          splash.style.height = h + 'px';
+        }
+      }
+
+      syncPortraitStage();
+      window.addEventListener('resize', syncPortraitStage);
+      window.addEventListener('orientationchange', syncPortraitStage);
+      document.addEventListener('visibilitychange', syncPortraitStage);
+
+      function notifyFirstFrame() {
+        if (window.__YT_FIRST_FRAME_SENT__) return;
+        window.__YT_FIRST_FRAME_SENT__ = true;
+        try {
+          if (window.ytgame && window.ytgame.game && typeof window.ytgame.game.firstFrameReady === 'function') {
+            window.ytgame.game.firstFrameReady();
+          }
+        } catch (e) {}
+      }
+      if (typeof requestAnimationFrame === 'function') {
+        requestAnimationFrame(notifyFirstFrame);
+      } else {
+        setTimeout(notifyFirstFrame, 0);
+      }
+
+      var maxPct = 12;
+      window.__setBootSplashProgress = function (p) {
+        if (!fill) return;
+        var pct = Math.max(5, Math.min(100, Math.round((p || 0) * 100)));
+        if (pct < maxPct) pct = maxPct;
+        maxPct = pct;
+        fill.style.width = pct + '%';
+        if (statusEl) {
+          if (isZh) {
+            statusEl.textContent = pct >= 95 ? '正在加载资源: 2/2' : '正在加载资源: 1/2';
+          } else {
+            statusEl.textContent = pct >= 95 ? 'Loading resources: 2/2' : 'Loading resources: 1/2';
+          }
+        }
+      };
+      window.__hideBootSplash = function () {
+        if (!splash || splash.classList.contains('hidden')) return;
+        splash.classList.add('hidden');
+        setTimeout(function () {
+          if (splash && splash.parentNode) splash.parentNode.removeChild(splash);
+        }, 180);
+      };
+      if (document.fonts && document.fonts.load) {
+        Promise.allSettled([
+          document.fonts.load('400 28px "PixelGameFont"'),
+          document.fonts.load('700 28px "PixelGameFont"')
+        ]);
+      }
+
+      // Rewrite Cocos Creator 3.8 sub-asset '@' -> '_at_' strictly on same-origin/relative assets/ URLs
+      // so bundle filenames satisfy YouTube Playables' [A-Za-z0-9._/-] requirement.
+      function rewriteAssetUrl(u) {
+        if (typeof u !== 'string' || !u) return u;
+        if (u.indexOf('@') < 0 && u.indexOf('%40') < 0 && u.indexOf('%40'.toLowerCase()) < 0) return u;
+        if (/^(?:blob|data):/i.test(u)) return u;
+        var m = /(?:^|\/)assets\//.exec(u);
+        if (!m) return u;
+        var splitAt = m.index;
+        var prefix = u.slice(0, splitAt);
+        var rest = u.slice(splitAt);
+        var qIdx = rest.indexOf('?');
+        var hIdx = rest.indexOf('#');
+        var endIdx = rest.length;
+        if (qIdx >= 0 && qIdx < endIdx) endIdx = qIdx;
+        if (hIdx >= 0 && hIdx < endIdx) endIdx = hIdx;
+        var pathPart = rest.slice(0, endIdx);
+        var tailPart = rest.slice(endIdx);
+        if (pathPart.indexOf('@') < 0 && !/%40/i.test(pathPart)) return u;
+        return prefix + pathPart.replace(/%40|@/gi, '_at_') + tailPart;
+      }
+
+      if (typeof window.fetch === 'function') {
+        var origFetch = window.fetch.bind(window);
+        window.fetch = function (input, init) {
+          if (typeof input === 'string') {
+            input = rewriteAssetUrl(input);
+          } else if (typeof URL !== 'undefined' && input instanceof URL) {
+            var rwHref = rewriteAssetUrl(input.href);
+            if (rwHref !== input.href) input = rwHref;
+          } else if (typeof Request !== 'undefined' && input instanceof Request) {
+            var rwUrl = rewriteAssetUrl(input.url);
+            if (rwUrl !== input.url) input = new Request(rwUrl, input);
+          }
+          return origFetch(input, init);
+        };
+      }
+
+      if (typeof XMLHttpRequest !== 'undefined' && XMLHttpRequest.prototype && XMLHttpRequest.prototype.open) {
+        var origXhrOpen = XMLHttpRequest.prototype.open;
+        XMLHttpRequest.prototype.open = function (method, url) {
+          var args = Array.prototype.slice.call(arguments);
+          if (typeof url === 'string') {
+            args[1] = rewriteAssetUrl(url);
+          } else if (typeof URL !== 'undefined' && url instanceof URL) {
+            var rwHref = rewriteAssetUrl(url.href);
+            if (rwHref !== url.href) args[1] = rwHref;
+          }
+          return origXhrOpen.apply(this, args);
+        };
+      }
+
+      function patchSrcProp(proto) {
+        if (!proto) return;
+        var desc = Object.getOwnPropertyDescriptor(proto, 'src');
+        if (!desc || typeof desc.set !== 'function') return;
+        Object.defineProperty(proto, 'src', {
+          configurable: true,
+          enumerable: desc.enumerable,
+          get: desc.get,
+          set: function (v) {
+            desc.set.call(this, typeof v === 'string' ? rewriteAssetUrl(v) : v);
+          }
+        });
+      }
+
+      function patchSetAttribute(proto) {
+        if (!proto || typeof proto.setAttribute !== 'function') return;
+        var origSetAttr = proto.setAttribute;
+        proto.setAttribute = function (name, value) {
+          if (typeof name === 'string' && name.toLowerCase() === 'src' && typeof value === 'string') {
+            value = rewriteAssetUrl(value);
+          }
+          return origSetAttr.call(this, name, value);
+        };
+      }
+
+      if (typeof HTMLImageElement !== 'undefined') {
+        patchSrcProp(HTMLImageElement.prototype);
+        patchSetAttribute(HTMLImageElement.prototype);
+      }
+      var audioSrcProto = (typeof HTMLAudioElement !== 'undefined' && Object.getOwnPropertyDescriptor(HTMLAudioElement.prototype, 'src'))
+        ? HTMLAudioElement.prototype
+        : (typeof HTMLMediaElement !== 'undefined' ? HTMLMediaElement.prototype : null);
+      patchSrcProp(audioSrcProto);
+      if (typeof HTMLAudioElement !== 'undefined') {
+        patchSetAttribute(HTMLAudioElement.prototype);
+      }
+    })();
+  </script>
+  <!-- Polyfills bundle. -->
+  <script src="src/polyfills.bundle.js" charset="utf-8"> </script>
+  <!-- SystemJS support. -->
+  <script src="src/system.bundle.js" charset="utf-8"> </script>
+  <!-- Import map -->
+  <script src="src/import-map.json" type="systemjs-importmap" charset="utf-8"> </script>
+  <script>
+    System.import('./index.js').catch(function (err) { console.error(err); });
+  </script>
+</body>
+</html>

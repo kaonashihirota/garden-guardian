@@ -1,0 +1,1 @@
+[1,0,0,[["cc.JsonAsset",["_name","json"],1]],[[0,0,1,3]],[[0,"scenes_index",{"format":1,"first":"GameLoader","buildScenes":["GameLoader"],"addressableScenes":["Loading","Battle","Home"],"scenes":{"GameLoader":"unity/scenes/GameLoader","Battle":"unity/scenes/Battle","Home":"unity/scenes/Home","Loading":"unity/scenes/Loading"}}]],0,0,[],[],[]]
