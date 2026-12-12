@@ -184,23 +184,8 @@
       var fill = document.getElementById('splash-bar-fill');
       var statusEl = document.getElementById('splash-status');
 
-      var inYtEnv = !!(window.ytgame && window.ytgame.IN_PLAYABLES_ENV);
-      var bootLang = 'en';
-      try {
-        var qp = new URLSearchParams(window.location.search).get('lang');
-        if (qp && (qp.toLowerCase() === 'en' || qp.toLowerCase() === 'zh')) {
-          bootLang = qp.toLowerCase();
-        } else if (!inYtEnv && typeof localStorage !== 'undefined') {
-          var savedLang = localStorage.getItem('swzwy_lang');
-          if (savedLang === 'en' || savedLang === 'zh') bootLang = savedLang;
-        }
-      } catch (e) {}
-      var isZh = bootLang === 'zh';
-      document.title = isZh ? '守卫植物园' : 'Garden Guardian';
-      if (document.documentElement) document.documentElement.lang = isZh ? 'zh-CN' : 'en';
-      if (isZh && statusEl) {
-        statusEl.textContent = '正在加载资源: 1/2';
-      }
+      document.title = 'Garden Guardian';
+      if (document.documentElement) document.documentElement.lang = 'en';
 
       function syncPortraitStage() {
         var vw = window.innerWidth || document.documentElement.clientWidth || 0;
@@ -249,11 +234,7 @@
         maxPct = pct;
         fill.style.width = pct + '%';
         if (statusEl) {
-          if (isZh) {
-            statusEl.textContent = pct >= 95 ? '正在加载资源: 2/2' : '正在加载资源: 1/2';
-          } else {
-            statusEl.textContent = pct >= 95 ? 'Loading resources: 2/2' : 'Loading resources: 1/2';
-          }
+          statusEl.textContent = pct >= 95 ? 'Loading resources: 2/2' : 'Loading resources: 1/2';
         }
       };
       window.__hideBootSplash = function () {
