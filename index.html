@@ -54,6 +54,7 @@
 
     #GameDiv {
       position: relative;
+      z-index: 1;
       width: 100vw;
       height: 100vh;
       overflow: hidden;
@@ -62,10 +63,39 @@
     }
 
     @media (min-aspect-ratio: 3/4) {
+      body::before {
+        content: '';
+        position: fixed;
+        inset: -32px;
+        z-index: 0;
+        pointer-events: none;
+        background: #0f1d10 url('Loading.jpg') center center / cover no-repeat;
+        filter: blur(18px) saturate(1.12) brightness(0.46);
+        transform: scale(1.06);
+      }
+
+      body::after {
+        content: '';
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        pointer-events: none;
+        background: radial-gradient(
+          ellipse at 50% 42%,
+          rgba(44, 92, 42, 0.16) 0%,
+          rgba(10, 18, 12, 0.52) 55%,
+          rgba(6, 11, 8, 0.86) 100%
+        );
+      }
+
       #GameDiv {
         width: min(100vw, calc(100vh * 1170 / 2532));
         height: 100vh;
-        box-shadow: 0 0 42px rgba(0, 0, 0, 0.72);
+        box-shadow:
+          0 0 0 2px rgba(245, 212, 116, 0.42),
+          0 0 0 5px rgba(22, 34, 18, 0.92),
+          0 0 0 6px rgba(132, 92, 38, 0.45),
+          0 0 54px rgba(0, 0, 0, 0.88);
       }
     }
 
@@ -97,7 +127,11 @@
       #splash {
         width: min(100vw, calc(100vh * 1170 / 2532));
         height: 100vh;
-        box-shadow: 0 0 42px rgba(0, 0, 0, 0.72);
+        box-shadow:
+          0 0 0 2px rgba(245, 212, 116, 0.42),
+          0 0 0 5px rgba(22, 34, 18, 0.92),
+          0 0 0 6px rgba(132, 92, 38, 0.45),
+          0 0 54px rgba(0, 0, 0, 0.88);
       }
     }
 
